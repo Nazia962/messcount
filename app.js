@@ -1,8 +1,13 @@
-
 import { MEALS, istDay, cutoffTime, isOpen, eating } from './logic.js';
+import { connect, watchMine, watchDay, setSkip } from './firebase.js';
 
 const $ = id => document.getElementById(id);
-const skipped = new Set();
+let skipped = new Set();
+let ready = false;        // True once this user's skips have loaded.
+let dayCounts = null;     // Skips per meal for the kitchen's selected day.
+let watchedDay = '';
+let stopDay = () => {};
+const pending = new Set();
 
 function el(tag, text, className) {
   const node = document.createElement(tag);
@@ -35,19 +40,9 @@ function renderStudent() {
       const button = el('button', skipped.has(key) ? 'Skipped ✓' : 'Skip');
       button.setAttribute('aria-pressed', skipped.has(key));
       button.setAttribute('aria-label', `Skip ${meal} on ${dayName(day)}`);
-      button.disabled = !open;
+      button.disabled = !open || !ready || pending.has(key);
 
-      button.onclick = () => {
-        if (!isOpen(day, meal, Date.now())) {
-          $('message').textContent = 'This meal has just closed.';
-        } else {
-          skipped.has(key) ? skipped.delete(key) : skipped.add(key);
-          $('message').textContent = skipped.has(key)
-            ? `You're skipping ${meal}. Tap again to undo.`
-            : `You're counted for ${meal}.`;
-        }
-        render();
-      };
+      button.onclick = () => toggle(day, meal);
 
       row.append(info, button);
       card.append(row);
@@ -56,18 +51,62 @@ function renderStudent() {
   }));
 }
 
+async function toggle(day, meal) {
+  const key = `${day}_${meal}`;
+  if (!isOpen(day, meal, Date.now())) {
+    $('message').textContent = 'This meal has just closed.';
+    render();
+    return;
+  }
+  const skip = !skipped.has(key);
+  pending.add(key);
+  $('message').textContent = 'Saving…';
+  renderStudent();
+  try {
+    await setSkip(day, meal, skip);
+    $('message').textContent = skip
+      ? `Saved. You're skipping ${meal}. Tap again to undo.`
+      : `Saved. You're counted for ${meal}.`;
+  } catch (error) {
+    console.error(error);
+    $('message').textContent = 'Could not save. Check your connection and device time, then try again.';
+  }
+  pending.delete(key);
+  render();
+}
+
+function followDay() {
+  const day = $('date').value;
+  if (!ready || day === watchedDay) return;
+  stopDay();
+  watchedDay = day;
+  dayCounts = null;
+  stopDay = watchDay(day, counts => {
+    dayCounts = counts;
+    renderCook();
+  }, fail);
+}
+
+function fail(error) {
+  console.error(error);
+  ready = false;
+  dayCounts = null;
+  $('message').textContent = 'Could not connect to the database. Check your connection and refresh.';
+  render();
+}
+
 function renderCook() {
   const day = $('date').value;
   const strength = Math.max(0, Math.floor(Number($('strength').value) || 0));
 
   $('counts').replaceChildren(...MEALS.map(meal => {
-    const skips = skipped.has(`${day}_${meal}`) ? 1 : 0;
+    const skips = dayCounts ? dayCounts[meal] : null;
     const card = el('div', undefined, 'card');
 
     card.append(
       el('h3', title(meal)),
-      el('div', String(eating(strength, skips)), 'big'),
-      el('div', `expected to eat · ${skips} skipping`),
+      el('div', skips === null ? '…' : String(eating(strength, skips)), 'big'),
+      el('div', skips === null ? 'Loading' : `expected to eat · ${skips} skipping`),
       el('small',
         isOpen(day, meal, Date.now())
           ? `May change until ${closing(day, meal)}`
@@ -84,6 +123,7 @@ function render() {
   $('date').replaceChildren(...days().map(d => new Option(dayName(d), d)));
   $('date').value = days().includes(selected) ? selected : days()[1];
 
+  followDay();
   renderStudent();
   renderCook();
 }
@@ -98,8 +138,23 @@ function show(view) {
 
 $('studentTab').onclick = () => show('student');
 $('cookTab').onclick = () => show('cook');
-$('date').onchange = renderCook;
+$('date').onchange = () => {
+  followDay();
+  renderCook();
+};
 $('strength').oninput = renderCook;
 
 render();
 setInterval(render, 60000);
+
+$('message').textContent = 'Connecting…';
+connect().then(() => {
+  watchMine(mine => {
+    skipped = mine;
+    if (!ready) {
+      ready = true;
+      $('message').textContent = '';
+    }
+    render();
+  }, fail);
+}).catch(fail);
