@@ -1,0 +1,56 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MessCount</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <h1>MessCount</h1>
+  <p>Tell the kitchen before it cooks.</p>
+</header>
+
+<main>
+  <p class="notice">
+    Preview mode: choices stay on this screen and reset on refresh.
+    Student numbers are demo data.
+  </p>
+
+  <nav>
+    <button id="studentTab" aria-pressed="true">Student</button>
+    <button id="cookTab" aria-pressed="false">Kitchen</button>
+  </nav>
+
+  <p id="message" role="status"></p>
+
+  <section id="student">
+    <h2>Skipping a meal?</h2>
+    <p class="muted">
+      You're counted as eating unless you skip.
+      All times are IST.
+    </p>
+    <div id="days"></div>
+  </section>
+
+  <section id="cook" hidden>
+    <h2>Kitchen headcount</h2>
+
+    <label>Date
+      <select id="date"></select>
+    </label>
+
+    <label>Students on the mess list
+      <input id="strength" type="number" min="0" max="5000" value="120">
+    </label>
+
+    <div id="counts"></div>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
