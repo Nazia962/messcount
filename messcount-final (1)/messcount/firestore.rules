@@ -1,0 +1,35 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Same cutoffs as logic.js, converted from IST to UTC.
+    function cutoff(s) {
+      let day = timestamp.date(s.y, s.m, s.d);
+      return s.meal == 'breakfast' ? day - duration.value(450, 'm')
+        : s.meal == 'lunch' ? day + duration.value(210, 'm')
+        : day + duration.value(570, 'm');
+    }
+
+    match /skips/{id} {
+      allow read: if request.auth != null;
+
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['uid', 'y', 'm', 'd', 'meal'])
+        && request.resource.data.keys().hasAll(['uid', 'y', 'm', 'd', 'meal'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.y is int
+        && request.resource.data.m is int
+        && request.resource.data.d is int
+        && request.resource.data.meal in ['breakfast', 'lunch', 'dinner']
+        && id == request.auth.uid + '_' + string(request.resource.data.y)
+          + '_' + string(request.resource.data.m)
+          + '_' + string(request.resource.data.d)
+          + '_' + request.resource.data.meal
+        && request.time < cutoff(request.resource.data)
+        && cutoff(request.resource.data) < request.time + duration.value(6, 'd');
+
+      allow delete: if request.auth != null
+        && resource.data.uid == request.auth.uid
+        && request.time < cutoff(resource.data);
+    }
+  }
+}

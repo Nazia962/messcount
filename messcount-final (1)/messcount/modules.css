@@ -1,0 +1,16 @@
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}
+header .tabs button{flex-shrink:0}
+header .tabs button[aria-current=page]{background:#fff;color:#0a3d24}
+header+main>div>nav{margin-top:-30px}
+main>div[hidden]{display:none}
+main{padding-top:0}
+main>div:last-child{padding-top:16px}
+main>div:first-child>nav{position:relative}
+.warning{background:var(--soft);border-radius:12px;padding:10px 14px;font-size:.9rem}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.badge{display:inline-block;background:var(--green);color:#fff;border-radius:99px;padding:2px 12px;font-size:.8rem;margin:0 6px 8px 0}
+.badge.sample{background:#8a5a00}
+.card{overflow-wrap:anywhere}
+.card small{display:block;margin-top:6px}
+.status:empty{display:none}
+.status{font-weight:600}
