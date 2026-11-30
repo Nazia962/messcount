@@ -1,0 +1,95 @@
+/* Nature theme. Loaded last, so it overrides the earlier styles. */
+:root{--bg:#f7f9f3;--card:#fff;--ink:#10281c;--mute:#566a5e;--line:#e3eade;--green:#14543a;--soft:#e7f1e6;--shadow:0 14px 34px -20px #14432c40}
+:root[data-theme=dark]{--bg:#0b1710;--card:#13231a;--ink:#eef6ef;--mute:#a1b8a9;--line:#25392c;--soft:#1b3225;--shadow:0 14px 34px -20px #000}
+body{-webkit-font-smoothing:antialiased;padding-bottom:84px}
+.wrap{max-width:1120px;padding:0 20px}
+
+/* Top bar */
+header{background:none;color:var(--ink);padding:0}
+.top{height:76px}
+.top strong{font-size:1.3rem;font-weight:800}
+header .top button{background:var(--green);border:0;color:#fff;border-radius:12px;font-size:.85rem}
+
+/* Landscape hero */
+.banner{position:relative;overflow:hidden;min-height:440px;border-radius:28px;background:#d9eef0;color:#10281c}
+.banner svg{position:absolute;inset:0;width:100%;height:100%}
+.banner::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#f7f9f3 0%,#f7f9f3e6 36%,#f7f9f300 64%)}
+.intro{position:relative;z-index:1;padding:52px 48px 70px;max-width:580px}
+.chip{display:inline-block;text-transform:uppercase;letter-spacing:.12em;font-weight:800;font-size:.75rem;color:#14543a}
+.banner h1{font-size:clamp(2.1rem,5vw,3.5rem);line-height:1.1;font-weight:800;margin:14px 0}
+.banner h1 em{display:block;font-style:normal;color:#14543a;text-decoration:underline #f28c28 5px;text-underline-offset:10px}
+.banner p{max-width:40ch;margin:22px 0}
+.cta{display:inline-block;background:#f28c28;color:#1d1204;font-weight:800;text-decoration:none;padding:13px 24px;border-radius:12px}
+:root[data-theme=dark] .banner svg{filter:brightness(.55) saturate(.8)}
+:root[data-theme=dark] .banner::after{background:linear-gradient(90deg,#0b1710 0%,#0b1710e6 40%,#0b171000 70%)}
+:root[data-theme=dark] .banner{color:#eef6ef}
+:root[data-theme=dark] .chip,:root[data-theme=dark] .banner h1 em{color:#8fe0b0}
+/* Hide the hero on the other sections */
+body:has(main>div:last-child:not([hidden])) .banner{display:none}
+
+/* Feature strip */
+.features{display:grid;grid-template-columns:repeat(3,1fr);margin:-38px 24px 22px;position:relative;z-index:2;background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+.features div{padding:20px}
+.features div+div{border-left:1px solid var(--line)}
+.features b,.features span{display:block}
+.features span{color:var(--mute);font-size:.88rem;margin-top:4px}
+
+/* Menu: bottom bar on phones */
+header .tabs{position:fixed;z-index:10;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;padding:6px 4px calc(6px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);overflow:visible}
+header .tabs button{background:none;border:0;color:var(--mute);padding:6px 2px;font-size:.68rem;line-height:1.35}
+header .tabs button[aria-current=page]{background:var(--soft);color:var(--green)}
+:root[data-theme=dark] .tabs button[aria-current=page]{color:#fff}
+
+/* Student / Kitchen switch */
+main nav,main>div:first-child>nav{margin:8px auto;max-width:390px;position:static;box-shadow:var(--shadow);border:1px solid var(--line);border-radius:99px;padding:5px}
+nav button{border-radius:99px}
+
+/* Cards and controls */
+.panel,.card{border-radius:20px;border-color:var(--line);box-shadow:var(--shadow);padding:22px}
+.card{transition:transform .2s}
+.card:hover{transform:translateY(-3px)}
+.hero{background:linear-gradient(135deg,#1d6b49,#0d3a27);border:0;color:#fff}
+.hero small,.hero p{color:#fff}
+.hero p{display:inline-block;background:#ffffff22;padding:5px 14px;border-radius:99px;margin:6px 0 0;font-weight:600}
+h2{font-weight:800}
+.big{color:var(--green);font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .big{color:#8fe0b0}
+button,input,select{min-height:44px;border-radius:12px}
+button.primary,button[aria-pressed=true],main nav button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.meal button{border-radius:99px;min-width:100px}
+.meal button[aria-pressed=false]:enabled{border-color:#14543a66}
+.fill{background:linear-gradient(90deg,#14543a,#4fb87f)}
+.badge{background:var(--soft);color:var(--ink);font-weight:600}
+.badge.sample{background:#fff0c9;color:#6b4800}
+.warning{border:1px solid var(--line);color:var(--mute)}
+main>div:last-child{padding-top:8px}
+main>div:first-child:not([hidden]){padding-top:0}
+
+/* Numbered steps */
+.steps{background:none;border:0;box-shadow:none;padding:12px 0;text-align:center}
+.steps ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;counter-reset:step}
+.steps li{counter-increment:step;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:var(--shadow)}
+.steps li::before{content:"0" counter(step);display:block;color:var(--green);font-weight:800;font-size:1.5rem}
+:root[data-theme=dark] .steps li::before{color:#8fe0b0}
+footer{background:linear-gradient(90deg,#0b2e1f,#14543a);color:#fff;margin-top:24px;padding:28px 16px}
+
+/* Menu in the top bar on larger screens */
+@media(min-width:1000px){
+  body{padding-bottom:0}
+  header{position:relative}
+  header .tabs{position:absolute;top:16px;bottom:auto;left:50%;right:auto;transform:translateX(-50%);display:flex;background:none;border:0;padding:0;white-space:nowrap}
+  header .tabs button{font-size:.9rem;padding:8px 11px}
+}
+@media(max-width:700px){
+  .wrap{padding:0 14px}
+  .banner{min-height:0}
+  .banner::after{background:#f7f9f3cc}
+  :root[data-theme=dark] .banner::after{background:#0b1710cc}
+  .intro{padding:30px 20px}
+  .features{display:none}
+  .panel,.card{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+html{scroll-behavior:smooth}
+header .tabs button[aria-current=page]{box-shadow:inset 0 -3px #f28c28}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
