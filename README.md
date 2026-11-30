@@ -22,5 +22,8 @@ The main goal of MessCount is to reduce food wastage in hostel messes by helping
 ## Project
 Developed as a student project to improve hostel meal planning and food management.
 
+## Project Link 
+https://nazia962.github.io/messcount/messcount/#studentTab
+
 ---
 **MessCount – Eat Smart, Waste Less.**
